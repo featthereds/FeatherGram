@@ -3443,9 +3443,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 // a new drawable (also when the view is recreated after a theme switch made elsewhere): remember its tint, the
                 // theme hook only recolors when the color differs from the last one applied
                 logoDrawable.setColorFilter(lastLogoDrawableColor = getThemedColor(Theme.key_telegram_color_dialogsLogo), PorterDuff.Mode.MULTIPLY);
-                SpannableStringBuilder ssb = new SpannableStringBuilder(getString(R.string.AppName));
-                ssb.setSpan(new ImageSpan(logoDrawable), 0, ssb.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-                actionBar.setTitle(ssb, statusDrawable);
+                // FeatherGram: только текстовый заголовок, без логотипа и статуса
+                actionBar.setTitle(getString(R.string.AppName));
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
@@ -8887,7 +8886,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         }
     }
 
-    public boolean storiesEnabled = true;
+    public boolean storiesEnabled = false; // FeatherGram: истории отключены
     private void updateStoriesPosting() {
         final boolean storiesEnabled = getMessagesController().storiesEnabled();
         if (this.storiesEnabled != storiesEnabled) {
@@ -8895,7 +8894,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (!this.storiesEnabled && storiesEnabled && storyHint != null) {
                 storyHint.show();
             }
-            this.storiesEnabled = storiesEnabled;
+            this.storiesEnabled = false; // FeatherGram: истории отключены
         }
 
         if (floatingButton3 == null) {
