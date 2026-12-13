@@ -60,9 +60,6 @@ jobs:
             /usr/local/.ghcup \
             /opt/az \
             /opt/pipx
-          # setup-android пересоздаёт /usr/local/lib/android и должен уметь туда писать
-          sudo mkdir -p /usr/local/lib/android
-          sudo chown -R "$(id -u):$(id -g)" /usr/local/lib/android
           sudo apt-get clean
           df -h /
 
@@ -83,13 +80,29 @@ jobs:
           java-version: "17"
           cache: gradle
 
+      # Ставим SDK сами, а не через android-actions/setup-android: v3 по умолчанию
+      # пытается установить пакет "tools", которого больше нет в репозитории SDK,
+      # и падает. Здесь SDK живёт в $HOME, так что чистка /usr/local/lib/android
+      # (и любые права на него) не важна.
       - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
+        run: |
+          set -euo pipefail
+          SDK_ROOT="$HOME/android-sdk"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          mkdir -p "$SDK_ROOT/cmdline-tools"
+          curl -fsSL -o /tmp/cmdline-tools.zip \
+            "https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip"
+          unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools-src
+          mv /tmp/cmdline-tools-src/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
+          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          sdkmanager --version
 
       - name: Install Android SDK packages
         run: |
           set -euo pipefail
-          yes | sdkmanager --licenses > /dev/null 2>&1 || true
           ok=0
           for i in 1 2 3; do
             if sdkmanager \
