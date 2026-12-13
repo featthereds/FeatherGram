@@ -1732,7 +1732,7 @@ public class SharedConfig {
     }
 
     public static boolean canBlurChat() {
-        return LiteMode.isBlurSupported() && (getDevicePerformanceClass() >= PERFORMANCE_CLASS_AVERAGE || BuildVars.DEBUG_PRIVATE_VERSION);
+        return false; // FeatherGram: blur/glass выключены
     }
 
     public static boolean chatBlurEnabled() {

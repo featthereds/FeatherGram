@@ -300,8 +300,13 @@ public class ApplicationLoader extends Application {
 
         super.onCreate();
 
-        // FeatherGram: никаких пружинных/декоративных анимаций.
-        SharedConfig.setAnimationsEnabled(false);
+        // FeatherGram: анимации остаются, но лёгкие — глобально ускоряем их длительность.
+        try {
+            android.animation.ValueAnimator.class
+                    .getMethod("setDurationScale", float.class)
+                    .invoke(null, 0.4f);
+        } catch (Throwable ignore) {
+        }
 
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {
