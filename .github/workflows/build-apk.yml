@@ -137,20 +137,23 @@ jobs:
           import sys
 
           pkg = sys.argv[1]
-          path = pathlib.Path("TMessagesProj/google-services.json")
-          data = json.loads(path.read_text(encoding="utf-8"))
-          packages = [
-              c["client_info"]["android_client_info"]["package_name"]
-              for c in data.get("client", [])
-          ]
-          if pkg in packages:
-              print(f"firebase client for {pkg} already present")
-          else:
+          for path in map(pathlib.Path, ("TMessagesProj/google-services.json", "TMessagesProj_App/google-services.json")):
+              if not path.exists():
+                  print(f"skip {path}")
+                  continue
+              data = json.loads(path.read_text(encoding="utf-8"))
+              packages = [
+                  c["client_info"]["android_client_info"]["package_name"]
+                  for c in data.get("client", [])
+              ]
+              if pkg in packages:
+                  print(f"{path}: client for {pkg} already present")
+                  continue
               client = json.loads(json.dumps(data["client"][0]))
               client["client_info"]["android_client_info"]["package_name"] = pkg
               data["client"].append(client)
               path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
-              print(f"added dummy firebase client for {pkg} (push needs a real Firebase project)")
+              print(f"{path}: added dummy firebase client for {pkg} (push needs real Firebase)")
           PY
 
       - name: Build

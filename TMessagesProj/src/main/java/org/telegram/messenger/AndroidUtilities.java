@@ -6574,7 +6574,15 @@ public class AndroidUtilities {
         return null;
     }
 
+    // FeatherGram: global haptics kill-switch — приложение не вибрирует вообще.
+    private static boolean sHapticsDisabled = true;
+
+    public static void setHapticsEnabled(boolean enabled) {
+        sHapticsDisabled = !enabled;
+    }
+
     public static void vibrateCursor(View view) {
+        if (sHapticsDisabled) return;
         try {
             if (view == null || view.getContext() == null) return;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
@@ -6584,6 +6592,7 @@ public class AndroidUtilities {
     }
 
     public static void vibrate(View view) {
+        if (sHapticsDisabled) return;
         try {
             if (view == null || view.getContext() == null) return;
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return;
