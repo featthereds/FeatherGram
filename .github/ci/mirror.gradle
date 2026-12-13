@@ -1,4 +1,6 @@
 def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+def googleMaven = "https://dl.google.com/dl/android/maven2/"
+def pluginPortal = "https://plugins.gradle.org/m2/"
 
 def rewrite = { handler ->
     try {
@@ -6,17 +8,13 @@ def rewrite = { handler ->
             try {
                 if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
                     def u = repo.url.toString()
-                    if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org") || u.contains("plugins.gradle.org")) {
+                    if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org")) {
                         repo.url = mirror
                     }
                 }
             } catch (Throwable ignored) {
             }
         }
-    } catch (Throwable ignored) {
-    }
-    try {
-        handler.maven { url mirror }
     } catch (Throwable ignored) {
     }
 }
@@ -29,12 +27,21 @@ allprojects {
 }
 
 settingsEvaluated { settings ->
+    // Плагины: сначала зеркало Maven Central, затем Google Maven и портал
+    // (на портале только маркеры плагинов, сами артефакты — в Central).
     try {
-        rewrite(settings.pluginManagement.repositories)
+        def pm = settings.pluginManagement.repositories
+        pm.clear()
+        pm.maven { url mirror }
+        pm.maven { url googleMaven }
+        pm.maven { url pluginPortal }
     } catch (Throwable ignored) {
     }
     try {
-        rewrite(settings.dependencyResolutionManagement.repositories)
+        def dr = settings.dependencyResolutionManagement.repositories
+        dr.clear()
+        dr.maven { url mirror }
+        dr.maven { url googleMaven }
     } catch (Throwable ignored) {
     }
 }
