@@ -1,14 +1,14 @@
-name: Build APK
+﻿name: Build APK
 
 on:
   workflow_dispatch:
     inputs:
       ref:
-        description: "Ветка или тег для сборки"
+        description: "Р’РµС‚РєР° РёР»Рё С‚РµРі РґР»СЏ СЃР±РѕСЂРєРё"
         required: false
         default: "master"
       build_type:
-        description: "Тип сборки: release — подписанный APK, debug — отладочный (.beta)"
+        description: "РўРёРї СЃР±РѕСЂРєРё: release вЂ” РїРѕРґРїРёСЃР°РЅРЅС‹Р№ APK, debug вЂ” РѕС‚Р»Р°РґРѕС‡РЅС‹Р№ (.beta)"
         required: true
         type: choice
         default: release
@@ -49,8 +49,8 @@ jobs:
       - name: Free disk space
         run: |
           set -euo pipefail
-          # Предустановленные тулчейны раннера не нужны, а место под нативную
-          # сборку Telegram нужно очень много.
+          # РџСЂРµРґСѓСЃС‚Р°РЅРѕРІР»РµРЅРЅС‹Рµ С‚СѓР»С‡РµР№РЅС‹ СЂР°РЅРЅРµСЂР° РЅРµ РЅСѓР¶РЅС‹, Р° РјРµСЃС‚Рѕ РїРѕРґ РЅР°С‚РёРІРЅСѓСЋ
+          # СЃР±РѕСЂРєСѓ Telegram РЅСѓР¶РЅРѕ РѕС‡РµРЅСЊ РјРЅРѕРіРѕ.
           sudo rm -rf \
             /usr/share/dotnet \
             /usr/local/lib/android \
@@ -80,10 +80,10 @@ jobs:
           java-version: "17"
           cache: gradle
 
-      # Ставим SDK сами, а не через android-actions/setup-android: v3 по умолчанию
-      # пытается установить пакет "tools", которого больше нет в репозитории SDK,
-      # и падает. Здесь SDK живёт в $HOME, так что чистка /usr/local/lib/android
-      # (и любые права на него) не важна.
+      # РЎС‚Р°РІРёРј SDK СЃР°РјРё, Р° РЅРµ С‡РµСЂРµР· android-actions/setup-android: v3 РїРѕ СѓРјРѕР»С‡Р°РЅРёСЋ
+      # РїС‹С‚Р°РµС‚СЃСЏ СѓСЃС‚Р°РЅРѕРІРёС‚СЊ РїР°РєРµС‚ "tools", РєРѕС‚РѕСЂРѕРіРѕ Р±РѕР»СЊС€Рµ РЅРµС‚ РІ СЂРµРїРѕР·РёС‚РѕСЂРёРё SDK,
+      # Рё РїР°РґР°РµС‚. Р—РґРµСЃСЊ SDK Р¶РёРІС‘С‚ РІ $HOME, С‚Р°Рє С‡С‚Рѕ С‡РёСЃС‚РєР° /usr/local/lib/android
+      # (Рё Р»СЋР±С‹Рµ РїСЂР°РІР° РЅР° РЅРµРіРѕ) РЅРµ РІР°Р¶РЅР°.
       - name: Set up Android SDK
         run: |
           set -euo pipefail
@@ -97,8 +97,8 @@ jobs:
             "https://dl.google.com/android/repository/commandlinetools-linux-12266719_latest.zip"
           unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-tools-src
           mv /tmp/cmdline-tools-src/cmdline-tools "$SDK_ROOT/cmdline-tools/latest"
-          yes | sdkmanager --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
-          sdkmanager --version
+          yes | "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --sdk_root="$SDK_ROOT" --licenses > /dev/null 2>&1 || true
+          "$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager" --version
 
       - name: Install Android SDK packages
         run: |
@@ -124,7 +124,7 @@ jobs:
       - name: Host tools
         run: |
           sudo apt-get update -qq
-          sudo apt-get install -y --no-install-recommends python3 ninja-build
+          sudo apt-get install -y --no-install-recommends python3 ninja-build nasm
 
       - name: Build
         run: |
@@ -158,8 +158,8 @@ jobs:
           sha256sum "$OUT" | tee "${OUT}.sha256"
           {
             echo "## APK"
-            echo "- Тип: \`${BUILD_TYPE}\`"
-            echo "- Размер: $(du -h "$OUT" | cut -f1)"
+            echo "- РўРёРї: \`${BUILD_TYPE}\`"
+            echo "- Р Р°Р·РјРµСЂ: $(du -h "$OUT" | cut -f1)"
             echo "- SHA256: \`$(sha256sum "$OUT" | cut -d' ' -f1)\`"
           } >> "$GITHUB_STEP_SUMMARY"
 
@@ -170,3 +170,5 @@ jobs:
           path: ${{ steps.apk.outputs.path }}
           if-no-files-found: error
           retention-days: 30
+
+
