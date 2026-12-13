@@ -60,6 +60,9 @@ jobs:
             /usr/local/.ghcup \
             /opt/az \
             /opt/pipx
+          # setup-android пересоздаёт /usr/local/lib/android и должен уметь туда писать
+          sudo mkdir -p /usr/local/lib/android
+          sudo chown -R "$(id -u):$(id -g)" /usr/local/lib/android
           sudo apt-get clean
           df -h /
 
