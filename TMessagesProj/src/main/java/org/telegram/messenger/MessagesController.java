@@ -1,4 +1,4 @@
-/*
+﻿/*
  * This is the source code of Telegram for Android v. 5.x.x.
  * It is licensed under GNU GPL v. 2 or later.
  * You should have received a copy of the license in this archive (see LICENSE).
@@ -1799,16 +1799,16 @@ public class MessagesController extends BaseController implements NotificationCe
 
         text = mainPreferences.getString("gifSearchEmojies", null);
         if (text == null) {
-            gifSearchEmojies.add("👍");
-            gifSearchEmojies.add("👎");
-            gifSearchEmojies.add("😍");
-            gifSearchEmojies.add("😂");
-            gifSearchEmojies.add("😮");
-            gifSearchEmojies.add("🙄");
-            gifSearchEmojies.add("😥");
-            gifSearchEmojies.add("😡");
-            gifSearchEmojies.add("🥳");
-            gifSearchEmojies.add("😎");
+            gifSearchEmojies.add("рџ‘Ќ");
+            gifSearchEmojies.add("рџ‘Ћ");
+            gifSearchEmojies.add("рџЌ");
+            gifSearchEmojies.add("рџ‚");
+            gifSearchEmojies.add("рџ®");
+            gifSearchEmojies.add("рџ™„");
+            gifSearchEmojies.add("рџҐ");
+            gifSearchEmojies.add("рџЎ");
+            gifSearchEmojies.add("рџҐі");
+            gifSearchEmojies.add("рџЋ");
         } else {
             try {
                 byte[] bytes = Base64.decode(text, Base64.DEFAULT);
@@ -12726,6 +12726,7 @@ public class MessagesController extends BaseController implements NotificationCe
     }
 
     private void completeReadTask(ReadTask task) {
+        if (org.telegram.feather.FeatherConfig.ghostRead()) return; // FeatherGram: не отправляем read receipts
         if (task.replyId != 0 && task.monoForumPeerId == 0) {
             TLRPC.TL_messages_readDiscussion req = new TLRPC.TL_messages_readDiscussion();
             req.msg_id = (int) task.replyId;
@@ -17756,7 +17757,7 @@ public class MessagesController extends BaseController implements NotificationCe
                 TL_update.TL_updatePinnedMessages update = (TL_update.TL_updatePinnedMessages) baseUpdate;
                 getMessagesStorage().updatePinnedMessages(MessageObject.getPeerId(update.peer), update.messages, update.pinned, -1, 0, false, null);
             } else if (baseUpdate instanceof TL_update.TL_updateMessageWidgetData) {
-                // The bot edited a widget's state (widget-sandbox docs/sdk-v1.md §5.11): kept with the message, given
+                // The bot edited a widget's state (widget-sandbox docs/sdk-v1.md В§5.11): kept with the message, given
                 // to the live widget.
                 TL_update.TL_updateMessageWidgetData update = (TL_update.TL_updateMessageWidgetData) baseUpdate;
                 long dialogId = MessageObject.getPeerId(update.peer);
@@ -23969,3 +23970,4 @@ public class MessagesController extends BaseController implements NotificationCe
         setWebBrowserSettings(webBrowserSettings);
     }
 }
+

@@ -166,10 +166,19 @@ jobs:
           esac
           echo "Task: :TMessagesProj_App:${TASK}"
           chmod +x ./gradlew
-          ./gradlew ":TMessagesProj_App:${TASK}" \
-            --stacktrace --console=plain \
-            -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
-            -Dorg.gradle.workers.max=4
+          # Maven Central иногда отвечает 429 (Too Many Requests) — до трёх попыток
+          for attempt in 1 2 3; do
+            echo "=== gradle attempt ${attempt} ==="
+            if ./gradlew ":TMessagesProj_App:${TASK}" \
+              --stacktrace --console=plain \
+              -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
+              -Dorg.gradle.workers.max=4; then
+              exit 0
+            fi
+            echo "gradle failed, retry in 60s"
+            sleep 60
+          done
+          exit 1
 
       - name: Collect APK
         id: apk
