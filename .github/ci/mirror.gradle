@@ -1,0 +1,40 @@
+def mirror = "https://maven-central.storage-download.googleapis.com/maven2/"
+
+def rewrite = { handler ->
+    try {
+        handler.all { repo ->
+            try {
+                if (repo instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository) {
+                    def u = repo.url.toString()
+                    if (u.contains("repo.maven.apache.org") || u.contains("repo1.maven.org") || u.contains("plugins.gradle.org")) {
+                        repo.url = mirror
+                    }
+                }
+            } catch (Throwable ignored) {
+            }
+        }
+    } catch (Throwable ignored) {
+    }
+    try {
+        handler.maven { url mirror }
+    } catch (Throwable ignored) {
+    }
+}
+
+allprojects {
+    buildscript {
+        rewrite(repositories)
+    }
+    rewrite(repositories)
+}
+
+settingsEvaluated { settings ->
+    try {
+        rewrite(settings.pluginManagement.repositories)
+    } catch (Throwable ignored) {
+    }
+    try {
+        rewrite(settings.dependencyResolutionManagement.repositories)
+    } catch (Throwable ignored) {
+    }
+}

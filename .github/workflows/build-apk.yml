@@ -156,6 +156,11 @@ jobs:
               print(f"{path}: added dummy firebase client for {pkg} (push needs real Firebase)")
           PY
 
+      - name: Gradle mirror (Maven Central 429 workaround)
+        run: |
+          mkdir -p ~/.gradle/init.d
+          cp .github/ci/mirror.gradle ~/.gradle/init.d/mirror.gradle
+
       - name: Build
         run: |
           set -euo pipefail
