@@ -82,6 +82,9 @@ public class LocaleController {
 
     private volatile FastDateFormat formatterDay;
     public FastDateFormat getFormatterDay() {
+        if (org.telegram.feather.FeatherConfig.showSeconds()) {
+            return getFormatterDayWithSeconds(); // FeatherGram: HH:mm:ss
+        }
         if (formatterDay == null) {
             synchronized (this) {
                 if (formatterDay == null) {
