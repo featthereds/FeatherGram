@@ -1610,7 +1610,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
 
     private void updateStoriesViewAlpha(float alpha) {
         final float factorSearch = Utilities.clamp(searchAnimationProgress * 2, 1f, 0f);
-        dialogStoriesCell.setAlpha((1f - progressToActionMode) * alpha * progressToDialogStoriesCell * (1f - factorSearch));
+        dialogStoriesCell.setVisibility(View.GONE); // FeatherGram: истории удалены
+        dialogStoriesCell.setAlpha(0f);
         float containersAlpha;
 
         if (hasStories || animateToHasStories) {
@@ -8866,7 +8867,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             floatingButton3.setButtonVisible(isVisible, animated);
         }
         if (floatingButtonStories != null) {
-            floatingButtonStories.setButtonVisible(isVisible, animated);
+            floatingButtonStories.setButtonVisible(false, animated); // FeatherGram: историй нет
         }
     }
 
@@ -12685,10 +12686,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             onlySelfStories = getStoriesController().hasOnlySelfStories();
         }
 
-        hasOnlySlefStories = onlySelfStories;
+        onlySelfStories = false; // FeatherGram: истории удалены
+        newVisibility = false;
+        hasOnlySlefStories = false;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;
-        dialogStoriesCellVisible = onlySelfStories || newVisibility;
+        dialogStoriesCellVisible = false;
 
         if (newVisibility || dialogStoriesCellVisible) {
             dialogStoriesCell.updateItems(animated, dialogStoriesCellVisible != oldStoriesCellVisibility);

@@ -26,7 +26,6 @@ public class FeatherSettingsActivity extends BaseFragment {
     private static final int ID_GHOST_READ = 1;
     private static final int ID_GHOST_TYPING = 2;
     private static final int ID_GHOST_ONLINE = 3;
-    private static final int ID_GHOST_STORIES = 4;
     private static final int ID_ANTI_DELETE = 5;
     private static final int ID_EXACT_NUMBERS = 6;
     private static final int ID_SHOW_SECONDS = 7;
@@ -62,7 +61,6 @@ public class FeatherSettingsActivity extends BaseFragment {
         items.add(UItem.asSwitch(ID_GHOST_READ, "Режим призрака: не читать сообщения").setChecked(FeatherConfig.ghostRead()));
         items.add(UItem.asSwitch(ID_GHOST_TYPING, "Не отправлять «печатает…»").setChecked(FeatherConfig.ghostTyping()));
         items.add(UItem.asSwitch(ID_GHOST_ONLINE, "Не выходить в онлайн").setChecked(FeatherConfig.ghostOnline()));
-        items.add(UItem.asSwitch(ID_GHOST_STORIES, "Не читать истории").setChecked(FeatherConfig.ghostStories()));
         items.add(UItem.asSwitch(ID_ANTI_DELETE, "Anti-Delete: сохранять удалённые").setChecked(FeatherConfig.antiDelete()));
         items.add(UItem.asShadow("Удалённые собеседником сообщения сохраняются локально и помечаются как «удалено»."));
 
@@ -88,9 +86,6 @@ public class FeatherSettingsActivity extends BaseFragment {
                 break;
             case ID_GHOST_ONLINE:
                 FeatherConfig.setBoolean(FeatherConfig.KEY_GHOST_ONLINE, !item.checked);
-                break;
-            case ID_GHOST_STORIES:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_GHOST_STORIES, !item.checked);
                 break;
             case ID_ANTI_DELETE:
                 FeatherConfig.setBoolean(FeatherConfig.KEY_ANTI_DELETE, !item.checked);

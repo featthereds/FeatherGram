@@ -192,7 +192,7 @@ public class ProfileStoriesView extends View implements NotificationCenter.Notif
 
     private TL_stories.PeerStories peerStories;
     public void setStories(TL_stories.PeerStories peerStories) {
-        this.peerStories = peerStories;
+        this.peerStories = null; // FeatherGram: истории удалены
         updateStories(true, false);
     }
 

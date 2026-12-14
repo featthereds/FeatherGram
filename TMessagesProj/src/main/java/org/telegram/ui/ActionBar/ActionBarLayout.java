@@ -553,11 +553,11 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                         }
                         ActionBarLayout.this.invalidate();
                     });
-                    arrowAlphaUpdate.setDuration(150);
+                    arrowAlphaUpdate.setDuration(70);
                     arrowAlphaUpdate.setInterpolator(CubicBezierInterpolator.DEFAULT);
                     arrowAlphaUpdate.start();
                     ObjectAnimator containerTranslationUpdate = ObjectAnimator.ofFloat(containerView, View.TRANSLATION_Y, 0);
-                    containerTranslationUpdate.setDuration(150);
+                    containerTranslationUpdate.setDuration(70);
                     containerTranslationUpdate.setInterpolator(CubicBezierInterpolator.DEFAULT);
                     containerTranslationUpdate.start();
                 }
@@ -1719,7 +1719,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
 
         if (!backAnimation) {
             distToMove = Math.abs(containerView.getMeasuredWidth() - x);
-            int duration = Math.max((int) (200.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 380 : 50);
+            int duration = Math.max((int) (110.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 200 : 30);
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, (containerView.getMeasuredWidth() + (predictiveBackInProgress ? dp(56) : 0))).setDuration(duration),
@@ -1731,7 +1731,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             }
         } else {
             distToMove = x;
-            int duration = Math.max((int) (320.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 320 : 120);
+            int duration = Math.max((int) (170.0f / containerView.getMeasuredWidth() * distToMove), newBackTransitions() ? 170 : 60);
             if (!overrideTransition) {
                 animatorSet.playTogether(
                     ObjectAnimator.ofFloat(containerView, View.TRANSLATION_X, 0).setDuration(duration),
@@ -1945,7 +1945,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                     dt = 18;
                 }
                 lastFrameTime = newTime;
-                float duration = preview && open ? 190.0f : 150.0f;
+                float duration = preview && open ? 90.0f : 70.0f;
                 animationProgress += dt / duration;
                 if (animationProgress > 1.0f) {
                     animationProgress = 1.0f;
@@ -2285,7 +2285,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 currentAnimation = new AnimatorSet();
                 currentAnimation.playTogether(animators);
                 currentAnimation.setInterpolator(CubicBezierInterpolator.EASE_OUT_QUINT);
-                currentAnimation.setDuration(200);
+                currentAnimation.setDuration(90);
                 currentAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationEnd(Animator animation) {
@@ -2625,7 +2625,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
         animatorSet.playTogether(
                 ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_X, 1.0f, 1.05f, 1.0f),
                 ObjectAnimator.ofFloat(fragment.fragmentView, View.SCALE_Y, 1.0f, 1.05f, 1.0f));
-        animatorSet.setDuration(200);
+        animatorSet.setDuration(90);
         animatorSet.setInterpolator(new CubicBezierInterpolator(0.42, 0.0, 0.58, 1.0));
         animatorSet.addListener(new AnimatorListenerAdapter() {
             @Override
@@ -2837,7 +2837,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
                 currentAnimation = new AnimatorSet();
                 currentAnimation.playTogether(animators);
                 currentAnimation.setInterpolator(accelerateDecelerateInterpolator);
-                currentAnimation.setDuration(200);
+                currentAnimation.setDuration(90);
                 currentAnimation.addListener(new AnimatorListenerAdapter() {
                     @Override
                     public void onAnimationStart(Animator animation) {
@@ -2968,7 +2968,7 @@ public class ActionBarLayout extends FrameLayout implements INavigationLayout, F
             a--;
         }
         if (backgroundView != null) {
-            backgroundView.animate().alpha(0.0f).setDuration(180).withEndAction(() -> {
+            backgroundView.animate().alpha(0.0f).setDuration(80).withEndAction(() -> {
                 backgroundView.setVisibility(View.GONE);
             }).start();
         }

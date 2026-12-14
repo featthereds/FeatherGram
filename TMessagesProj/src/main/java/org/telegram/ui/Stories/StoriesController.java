@@ -90,6 +90,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 public class StoriesController {
+    private static boolean sFeatherStoriesDisabled = true; // FeatherGram: истории удалены
 
     public final static int STATE_READ = 0;
     public final static int STATE_UNREAD = 1;
@@ -187,6 +188,7 @@ public class StoriesController {
     }
 
     public void loadAllStories() {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         if (!firstLoad) {
             loadStories();
             loadStoriesRead();
@@ -248,6 +250,7 @@ public class StoriesController {
     }
 
     public boolean hasStories(long dialogId) {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         if (dialogId == 0) {
             return false;
         }
@@ -281,10 +284,12 @@ public class StoriesController {
     }
 
     public boolean hasStories() {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         return (dialogListStories != null && dialogListStories.size() > 0) || hasSelfStories();
     }
 
     public void loadStories() {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         if (firstLoad) {
             loadingFromDatabase = true;
             storiesStorage.getAllStories(allStories -> {
@@ -306,12 +311,14 @@ public class StoriesController {
     }
 
     public void loadHiddenStories() {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         if (hasMoreHidden) {
             loadFromServer(true);
         }
     }
 
     public void toggleHidden(long dialogId, boolean hide, boolean request, boolean notify) {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         ArrayList<TL_stories.PeerStories> removeFrom;
         ArrayList<TL_stories.PeerStories> insertTo;
         boolean remove = true;
@@ -600,6 +607,7 @@ public class StoriesController {
     }
 
     public void preloadUserStories(TL_stories.PeerStories userStories) {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         int preloadPosition = 0;
         for (int i = 0; i < userStories.stories.size(); i++) {
             if (userStories.stories.get(i).id > userStories.max_read_id) {
@@ -652,6 +660,7 @@ public class StoriesController {
     }
 
     public void uploadStory(StoryEntry entry, boolean count) {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         UploadingStory uploadingStory = new UploadingStory(entry);
         if (count) {
             long dialogId = uploadingStory.dialogId;
@@ -721,6 +730,7 @@ public class StoriesController {
     }
 
     public ArrayList<TL_stories.PeerStories> getDialogListStories() {
+        if (sFeatherStoriesDisabled) return new ArrayList<>(); // FeatherGram
         return dialogListStories;
     }
 
@@ -745,6 +755,7 @@ public class StoriesController {
     }
 
     public int getMyStoriesCount() {
+        if (sFeatherStoriesDisabled) return 0; // FeatherGram
         ArrayList<UploadingStory> myUploadingStories = uploadingAndEditingStories.get(getSelfUserId());
         int count = myUploadingStories == null ? 0 : myUploadingStories.size();
         TL_stories.PeerStories userStories = getStories(getSelfUserId());
@@ -842,6 +853,7 @@ public class StoriesController {
     }
 
     public void processUpdate(TL_stories.TL_updateStory updateStory) {
+        if (sFeatherStoriesDisabled) return; // FeatherGram
         //stage queue
         if (updateStory.story == null) {
             return;
@@ -1116,6 +1128,7 @@ public class StoriesController {
     }
 
     public boolean hasSelfStories() {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         long clientUserId = UserConfig.getInstance(currentAccount).clientUserId;
         TL_stories.PeerStories storyItem = allStoriesMap.get(clientUserId);
         if (storyItem != null && !storyItem.stories.isEmpty()) {
@@ -1128,6 +1141,7 @@ public class StoriesController {
     }
 
     public int getSelfStoriesCount() {
+        if (sFeatherStoriesDisabled) return 0; // FeatherGram
         int count = 0;
         TL_stories.PeerStories storyItem = allStoriesMap.get(UserConfig.getInstance(currentAccount).clientUserId);
         if (storyItem != null) {
@@ -1382,6 +1396,7 @@ public class StoriesController {
     }
 
     public boolean hasUnreadStories(long dialogId) {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         TL_stories.PeerStories userStories = allStoriesMap.get(dialogId);
         if (userStories == null) {
             userStories = getStoriesFromFullPeer(dialogId);
@@ -1408,6 +1423,7 @@ public class StoriesController {
     }
 
     public int hasUnreadStoriesLive(long dialogId) {
+        if (sFeatherStoriesDisabled) return 0; // FeatherGram
         TL_stories.PeerStories userStories = allStoriesMap.get(dialogId);
         if (userStories == null) {
             userStories = getStoriesFromFullPeer(dialogId);
@@ -1434,6 +1450,7 @@ public class StoriesController {
     }
 
     public boolean hasLiveStory(long dialogId) {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         TL_stories.PeerStories userStories = allStoriesMap.get(dialogId);
         if (userStories == null) {
             userStories = getStoriesFromFullPeer(dialogId);
@@ -1451,10 +1468,12 @@ public class StoriesController {
     }
 
     public int getUnreadState(long dialogId) {
+        if (sFeatherStoriesDisabled) return 0; // FeatherGram
         return getUnreadState(dialogId, 0);
     }
 
     public int getUnreadState(long dialogId, int storyId) {
+        if (sFeatherStoriesDisabled) return 0; // FeatherGram
         if (dialogId == 0) {
             return STATE_READ;
         }
@@ -1494,6 +1513,7 @@ public class StoriesController {
     }
 
     public boolean hasUploadingStories(long dialogId) {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         ArrayList<UploadingStory> uploadingStories = uploadingStoriesByDialogId.get(dialogId);
         HashMap<Integer, UploadingStory> editingStoriesMap = editingStories.get(dialogId);
         return (uploadingStories != null && !uploadingStories.isEmpty()) || (editingStoriesMap != null && !editingStoriesMap.isEmpty());
@@ -4323,6 +4343,7 @@ public class StoriesController {
     }
 
     public boolean hasOnlySelfStories() {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         return hasSelfStories() && (getDialogListStories().isEmpty() || (getDialogListStories().size() == 1 && DialogObject.getPeerDialogId(getDialogListStories().get(0).peer) == UserConfig.getInstance(currentAccount).clientUserId));
     }
 
@@ -4778,6 +4799,7 @@ public class StoriesController {
     }
 
     public boolean canPostStories(TLRPC.Chat chat) {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         if (chat == null || !ChatObject.isBoostSupported(chat)) {
             return false;
         }
@@ -4792,6 +4814,7 @@ public class StoriesController {
     }
 
     public boolean canPostStories(long dialogId) {
+        if (sFeatherStoriesDisabled) return false; // FeatherGram
         if (dialogId < 0) {
             TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-dialogId);
             if (chat == null || !ChatObject.isBoostSupported(chat)) {

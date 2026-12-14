@@ -4722,15 +4722,7 @@ public class AndroidUtilities {
     }
 
     public static float getAnimatorDurationScale() {
-        try {
-            return Settings.Global.getFloat(
-                    ApplicationLoader.applicationContext.getContentResolver(),
-                    Settings.Global.ANIMATOR_DURATION_SCALE,
-                    1.0f
-            );
-        } catch (Exception e) {
-            return 1.0f;
-        }
+        return 0.35f; // FeatherGram: ускоренные анимации
     }
 
     public static boolean shouldEnableAnimation() {

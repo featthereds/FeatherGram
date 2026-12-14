@@ -304,7 +304,7 @@ public class ApplicationLoader extends Application {
         try {
             android.animation.ValueAnimator.class
                     .getMethod("setDurationScale", float.class)
-                    .invoke(null, 0.4f);
+                    .invoke(null, 0.2f);
         } catch (Throwable ignore) {
         }
 
