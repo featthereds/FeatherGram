@@ -12675,19 +12675,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         if (StoryRecorder.isVisible() || (getLastStoryViewer() != null && getLastStoryViewer().isFullyVisible())) {
             animated = false;
         }
-        boolean onlySelfStories = !isArchive() && getStoriesController().hasOnlySelfStories();
-        boolean newVisibility;
-        if (communityId != 0) {
-            newVisibility = false;
-        } else if (isArchive()) {
-            newVisibility = !getStoriesController().getHiddenList().isEmpty();
-        } else {
-            newVisibility = !onlySelfStories && getStoriesController().hasStories();
-            onlySelfStories = getStoriesController().hasOnlySelfStories();
-        }
-
-        onlySelfStories = false; // FeatherGram: истории удалены
-        newVisibility = false;
+        final boolean onlySelfStories = false; // FeatherGram: истории удалены
+        final boolean newVisibility = false;
         hasOnlySlefStories = false;
 
         boolean oldStoriesCellVisibility = dialogStoriesCellVisible;
