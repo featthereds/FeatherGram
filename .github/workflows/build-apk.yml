@@ -73,6 +73,21 @@ jobs:
           fi
           git submodule status --recursive | head -40
 
+      - name: Compute native cache key
+        id: nativekey
+        run: |
+          key=$(git submodule status --recursive | sha256sum | cut -d' ' -f1)
+          echo "key=$key" >> "$GITHUB_OUTPUT"
+
+      - name: Cache native build outputs
+        uses: actions/cache@v4
+        with:
+          path: |
+            TMessagesProj/.cxx
+            TMessagesProj/afat
+            TMessagesProj/jniLibs
+          key: feathergram-native-${{ steps.nativekey.outputs.key }}
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
