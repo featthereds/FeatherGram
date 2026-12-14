@@ -103,7 +103,7 @@ public class FeatherSettingsActivity extends BaseFragment {
         texts.addView(title);
 
         final TextView version = new TextView(context);
-        version.setText("v" + BuildConfig.VERSION_NAME);
+        version.setText("v" + BuildVars.BUILD_VERSION_STRING);
         version.setTextColor(0xCCFFFFFF);
         version.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
         version.setPadding(0, AndroidUtilities.dp(2), 0, 0);
