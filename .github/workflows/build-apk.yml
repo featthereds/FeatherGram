@@ -20,7 +20,7 @@ on:
       - master
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: build-apk-${{ github.ref }}
@@ -200,7 +200,7 @@ jobs:
             find TMessagesProj_App/build/outputs -name '*.apk' -print || true
             exit 1
           fi
-          OUT="$RUNNER_TEMP/FeatherGram-afat-${BUILD_TYPE}.apk"
+          OUT="$RUNNER_TEMP/FeatherGram-latest-arm64.apk"
           cp "$APK" "$OUT"
           echo "path=${OUT}" >> "$GITHUB_OUTPUT"
           sha256sum "$OUT" | tee "${OUT}.sha256"
@@ -219,4 +219,15 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-
+      - name: Publish APK to Releases
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="${{ steps.apk.outputs.path }}"
+          gh release delete latest --yes --cleanup-tag || true
+          gh release create latest "$APK" \
+            --title "FeatherGram · latest" \
+            --notes "Автосборка FeatherGram из master (${{ github.sha }}). Пакет app.feathergram.messenger, arm64." \
+            --latest
