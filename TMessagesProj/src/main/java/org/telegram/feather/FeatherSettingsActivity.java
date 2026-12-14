@@ -88,8 +88,7 @@ public class FeatherSettingsActivity extends BaseFragment {
         card.setBackground(bg);
 
         final ImageView logo = new ImageView(context);
-        logo.setImageResource(R.drawable.ic_feather_settings);
-        logo.setColorFilter(0xFFFFFFFF);
+        logo.setImageResource(R.drawable.feather_logo); // логотип FeatherGram от заказчика
         card.addView(logo, LayoutHelper.createLinear(46, 46, Gravity.CENTER_VERTICAL));
 
         final LinearLayout texts = new LinearLayout(context);
