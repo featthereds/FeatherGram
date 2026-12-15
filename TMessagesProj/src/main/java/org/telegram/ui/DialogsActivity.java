@@ -3445,7 +3445,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 // theme hook only recolors when the color differs from the last one applied
                 logoDrawable.setColorFilter(lastLogoDrawableColor = getThemedColor(Theme.key_telegram_color_dialogsLogo), PorterDuff.Mode.MULTIPLY);
                 // FeatherGram: только текстовый заголовок, без логотипа и статуса
-                actionBar.setTitle(getString(R.string.AppName));
+                actionBar.setTitle("FeatherGram"); // FeatherGram: fixed title
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {

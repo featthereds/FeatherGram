@@ -26,33 +26,21 @@ import org.telegram.ui.Components.UniversalRecyclerView;
 import java.util.ArrayList;
 
 /**
- * FeatherGram: собственный экран настроек.
- * Баннер с логотипом, две вкладки (Приватность / Дополнительно) и блок «О проекте» внизу.
+ * FeatherGram: главный экран настроек.
+ * Шапка без плашки, две категории (Приватность / Дополнительно) и ссылки.
  */
 public class FeatherSettingsActivity extends BaseFragment {
 
-    private static final int ID_GHOST_READ = 1;
-    private static final int ID_GHOST_TYPING = 2;
-    private static final int ID_GHOST_ONLINE = 3;
-    private static final int ID_ANTI_DELETE = 5;
-    private static final int ID_EXACT_NUMBERS = 6;
-    private static final int ID_SHOW_SECONDS = 7;
-    private static final int ID_CHANNEL = 8;
-    private static final int ID_SOURCE = 9;
-
     private UniversalRecyclerView listView;
-    private View bannerView;
-    private View tabsView;
-    private TextView tabPrivacyTitle;
-    private TextView tabExtraTitle;
-    private View tabPrivacyLine;
-    private View tabExtraLine;
-    private int selectedTab = 0;
+    private View headerView;
+    private View categoriesCard;
+    private View linksCard;
 
     @Override
     public View createView(Context context) {
         actionBar.setBackButtonImage(R.drawable.ic_ab_back);
         actionBar.setAllowOverlayTitle(true);
+        actionBar.setTitle(""); // FeatherGram: без заголовка в тулбаре
         actionBar.setActionBarMenuOnItemClick(new ActionBar.ActionBarMenuOnItemClick() {
             @Override
             public void onItemClick(int id) {
@@ -61,11 +49,10 @@ public class FeatherSettingsActivity extends BaseFragment {
                 }
             }
         });
-        actionBar.setTitle("Настройки FeatherGram");
 
-        bannerView = createBanner(context);
-        tabsView = createTabs(context);
-        updateTabs();
+        headerView = createHeader(context);
+        categoriesCard = wrapCard(context, createCategoriesCard(context));
+        linksCard = wrapCard(context, createLinksCard(context));
 
         final FrameLayout contentView = new FrameLayout(context);
         listView = new UniversalRecyclerView(this, this::fillItems, this::onItemClick, null);
@@ -74,170 +61,138 @@ public class FeatherSettingsActivity extends BaseFragment {
         return fragmentView = contentView;
     }
 
-    private View createBanner(Context context) {
-        final FrameLayout container = new FrameLayout(context);
-        container.setPadding(AndroidUtilities.dp(16), AndroidUtilities.dp(14), AndroidUtilities.dp(16), AndroidUtilities.dp(6));
+    private View createHeader(Context context) {
+        final LinearLayout root = new LinearLayout(context);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setGravity(Gravity.CENTER_HORIZONTAL);
+        root.setPadding(0, AndroidUtilities.dp(24), 0, AndroidUtilities.dp(10));
 
-        final LinearLayout card = new LinearLayout(context);
-        card.setOrientation(LinearLayout.HORIZONTAL);
-        card.setGravity(Gravity.CENTER_VERTICAL);
-        card.setPadding(AndroidUtilities.dp(18), AndroidUtilities.dp(18), AndroidUtilities.dp(18), AndroidUtilities.dp(18));
-        final GradientDrawable bg = new GradientDrawable();
-        bg.setColor(0xFF2F80ED);
-        bg.setCornerRadius(AndroidUtilities.dp(14));
-        card.setBackground(bg);
-
+        final FrameLayout logoWrap = new FrameLayout(context);
+        final GradientDrawable circle = new GradientDrawable();
+        circle.setShape(GradientDrawable.OVAL);
+        circle.setColor(0xFF2F80ED);
+        logoWrap.setBackground(circle);
         final ImageView logo = new ImageView(context);
-        logo.setImageResource(R.drawable.feather_logo); // логотип FeatherGram от заказчика
-        card.addView(logo, LayoutHelper.createLinear(46, 46, Gravity.CENTER_VERTICAL));
-
-        final LinearLayout texts = new LinearLayout(context);
-        texts.setOrientation(LinearLayout.VERTICAL);
-        texts.setPadding(AndroidUtilities.dp(14), 0, 0, 0);
+        logo.setImageResource(R.drawable.feather_logo);
+        logoWrap.addView(logo, LayoutHelper.createFrame(46, 46, Gravity.CENTER));
+        root.addView(logoWrap, LayoutHelper.createLinear(88, 88));
 
         final TextView title = new TextView(context);
         title.setText("FeatherGram");
-        title.setTextColor(0xFFFFFFFF);
-        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 20);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 21);
         title.setTypeface(Typeface.DEFAULT_BOLD);
-        texts.addView(title);
+        title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+        root.addView(title, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 12, 0, 0));
 
         final TextView version = new TextView(context);
-        version.setText("v" + BuildVars.BUILD_VERSION_STRING);
-        version.setTextColor(0xCCFFFFFF);
-        version.setTextSize(TypedValue.COMPLEX_UNIT_SP, 13);
-        version.setPadding(0, AndroidUtilities.dp(2), 0, 0);
-        texts.addView(version);
-
-        card.addView(texts, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL));
-        container.addView(card, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT, Gravity.FILL_HORIZONTAL));
-        return container;
-    }
-
-    private View createTabs(Context context) {
-        final LinearLayout root = new LinearLayout(context);
-        root.setOrientation(LinearLayout.HORIZONTAL);
-        root.setPadding(AndroidUtilities.dp(8), AndroidUtilities.dp(8), AndroidUtilities.dp(8), 0);
-
-        final LinearLayout tabPrivacy = createTab(context, 0, "Приватность");
-        final LinearLayout tabExtra = createTab(context, 1, "Дополнительно");
-        root.addView(tabPrivacy, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
-        root.addView(tabExtra, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f));
+        version.setText(FeatherConfig.VERSION + " · " + (BuildVars.DEBUG_VERSION ? "debug" : "release"));
+        version.setTextSize(TypedValue.COMPLEX_UNIT_SP, 14);
+        version.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourceProvider));
+        root.addView(version, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_HORIZONTAL, 0, 2, 0, 0));
         return root;
     }
 
-    private LinearLayout createTab(Context context, final int index, String text) {
-        final LinearLayout tab = new LinearLayout(context);
-        tab.setOrientation(LinearLayout.VERTICAL);
-        tab.setClickable(true);
-
-        final TextView tv = new TextView(context);
-        tv.setText(text);
-        tv.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
-        tv.setGravity(Gravity.CENTER);
-        tv.setSingleLine(true);
-        tv.setPadding(0, AndroidUtilities.dp(10), 0, AndroidUtilities.dp(8));
-        tab.addView(tv, LayoutHelper.createLinear(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
-
-        final View line = new View(context);
-        line.setBackgroundColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourceProvider));
-        tab.addView(line, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(2)));
-
-        tab.setOnClickListener(v -> selectTab(index));
-        if (index == 0) {
-            tabPrivacyTitle = tv;
-            tabPrivacyLine = line;
-        } else {
-            tabExtraTitle = tv;
-            tabExtraLine = line;
-        }
-        return tab;
+    private FrameLayout wrapCard(Context context, LinearLayout card) {
+        final FrameLayout outer = new FrameLayout(context);
+        outer.setPadding(AndroidUtilities.dp(12), AndroidUtilities.dp(4), AndroidUtilities.dp(12), AndroidUtilities.dp(6));
+        outer.addView(card, LayoutHelper.createFrame(LayoutHelper.MATCH_PARENT, LayoutHelper.WRAP_CONTENT));
+        return outer;
     }
 
-    private void selectTab(int index) {
-        if (selectedTab == index) {
-            return;
-        }
-        selectedTab = index;
-        updateTabs();
-        if (listView != null && listView.adapter != null) {
-            listView.adapter.update(true);
-        }
+    private LinearLayout createCard(Context context) {
+        final LinearLayout card = new LinearLayout(context);
+        card.setOrientation(LinearLayout.VERTICAL);
+        final GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Theme.getColor(Theme.key_windowBackgroundWhite, resourceProvider));
+        bg.setCornerRadius(AndroidUtilities.dp(14));
+        card.setBackground(bg);
+        card.setClipToOutline(true);
+        return card;
     }
 
-    private void updateTabs() {
-        if (tabPrivacyTitle == null || tabExtraTitle == null) {
-            return;
+    private LinearLayout createCategoriesCard(Context context) {
+        final LinearLayout card = createCard(context);
+        card.addView(createRow(context, R.drawable.msg_secret, "Приватность", null, () -> presentFragment(new FeatherPrivacySettingsActivity())));
+        card.addView(createDivider(context));
+        card.addView(createRow(context, R.drawable.msg_settings, "Дополнительно", null, () -> presentFragment(new FeatherAdvancedSettingsActivity())));
+        return card;
+    }
+
+    private LinearLayout createLinksCard(Context context) {
+        final LinearLayout card = createCard(context);
+        card.addView(createRow(context, R.drawable.msg_channel, "Канал", "@FeatherGram", () -> {
+            if (getParentActivity() != null) {
+                Browser.openUrl(getParentActivity(), FeatherConfig.CHANNEL_URL);
+            }
+        }));
+        card.addView(createDivider(context));
+        card.addView(createRow(context, R.drawable.msg_link, "Исходный код", "GitHub", () -> {
+            if (getParentActivity() != null) {
+                Browser.openUrl(getParentActivity(), FeatherConfig.SOURCE_URL);
+            }
+        }));
+        return card;
+    }
+
+    private View createRow(Context context, int iconResId, String titleText, String valueText, final Runnable action) {
+        final LinearLayout row = new LinearLayout(context);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        row.setMinimumHeight(AndroidUtilities.dp(56));
+        row.setPadding(AndroidUtilities.dp(16), 0, AndroidUtilities.dp(16), 0);
+        final TypedValue tv = new TypedValue();
+        if (context.getTheme().resolveAttribute(android.R.attr.selectableItemBackground, tv, true)) {
+            row.setBackgroundResource(tv.resourceId);
         }
-        final int accent = Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourceProvider);
-        final int gray = Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourceProvider);
-        final boolean privacy = selectedTab == 0;
-        tabPrivacyTitle.setTextColor(privacy ? accent : gray);
-        tabPrivacyTitle.setTypeface(null, privacy ? Typeface.BOLD : Typeface.NORMAL);
-        tabExtraTitle.setTextColor(privacy ? gray : accent);
-        tabExtraTitle.setTypeface(null, privacy ? Typeface.NORMAL : Typeface.BOLD);
-        tabPrivacyLine.setVisibility(privacy ? View.VISIBLE : View.INVISIBLE);
-        tabExtraLine.setVisibility(privacy ? View.INVISIBLE : View.VISIBLE);
+
+        final ImageView icon = new ImageView(context);
+        icon.setImageResource(iconResId);
+        icon.setColorFilter(Theme.getColor(Theme.key_windowBackgroundWhiteGrayText, resourceProvider));
+        row.addView(icon, LayoutHelper.createLinear(24, 24, Gravity.CENTER_VERTICAL));
+
+        final TextView title = new TextView(context);
+        title.setText(titleText);
+        title.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
+        title.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlackText, resourceProvider));
+        title.setSingleLine(true);
+        row.addView(title, LayoutHelper.createLinear(0, LayoutHelper.WRAP_CONTENT, 1f, Gravity.CENTER_VERTICAL, 18, 0, 8, 0));
+
+        if (valueText != null && !valueText.isEmpty()) {
+            final TextView value = new TextView(context);
+            value.setText(valueText);
+            value.setTextSize(TypedValue.COMPLEX_UNIT_SP, 15);
+            value.setTextColor(Theme.getColor(Theme.key_windowBackgroundWhiteBlueText, resourceProvider));
+            value.setSingleLine(true);
+            row.addView(value, LayoutHelper.createLinear(LayoutHelper.WRAP_CONTENT, LayoutHelper.WRAP_CONTENT, Gravity.CENTER_VERTICAL));
+        }
+        row.setOnClickListener(v -> action.run());
+        return row;
+    }
+
+    private View createDivider(Context context) {
+        final View divider = new View(context);
+        divider.setBackgroundColor(Theme.getColor(Theme.key_divider, resourceProvider));
+        final LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, AndroidUtilities.dp(1));
+        lp.leftMargin = AndroidUtilities.dp(58);
+        divider.setLayoutParams(lp);
+        return divider;
+    }
+
+    private static void addCustom(ArrayList<UItem> items, View view) {
+        final UItem item = UItem.asCustom(0, view);
+        item.intValue = LayoutHelper.WRAP_CONTENT;
+        items.add(item);
     }
 
     private void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asCustom(0, bannerView));
-        items.add(UItem.asCustom(0, tabsView));
-
-        if (selectedTab == 0) {
-            items.add(UItem.asSwitch(ID_GHOST_READ, "Режим призрака: не читать сообщения").setChecked(FeatherConfig.ghostRead()));
-            items.add(UItem.asSwitch(ID_GHOST_TYPING, "Не отправлять «печатает...»").setChecked(FeatherConfig.ghostTyping()));
-            items.add(UItem.asSwitch(ID_GHOST_ONLINE, "Не выходить в онлайн").setChecked(FeatherConfig.ghostOnline()));
-            items.add(UItem.asSwitch(ID_ANTI_DELETE, "Anti-Delete: сохранять удалённые").setChecked(FeatherConfig.antiDelete()));
-            items.add(UItem.asShadow("Удалённые собеседником сообщения сохраняются локально и помечаются как «удалено»."));
-        } else {
-            items.add(UItem.asSwitch(ID_EXACT_NUMBERS, "Не округлять числа").setChecked(FeatherConfig.exactNumbers()));
-            items.add(UItem.asSwitch(ID_SHOW_SECONDS, "Показывать секунды").setChecked(FeatherConfig.showSeconds()));
-            items.add(UItem.asShadow("Точные счётчики: 18 901 вместо 18.9K. Секунды — в метках времени сообщений."));
-        }
-
-        items.add(UItem.asHeader("О проекте"));
-        items.add(UItem.asButton(ID_CHANNEL, R.drawable.msg_channel, "Официальный Telegram-канал", "@FeatherGram"));
-        items.add(UItem.asButton(ID_SOURCE, R.drawable.msg_link, "Исходный код", "GitHub"));
-        items.add(UItem.asShadow("FeatherGram " + FeatherConfig.VERSION
-                + (FeatherConfig.isCurrentUserAdmin() ? " · администратор" : "")));
+        addCustom(items, headerView);
+        items.add(UItem.asHeader("Категории"));
+        addCustom(items, categoriesCard);
+        items.add(UItem.asHeader("Ссылки"));
+        addCustom(items, linksCard);
+        items.add(UItem.asShadow(null));
     }
 
     private void onItemClick(UItem item, View view, int position, float x, float y) {
-        switch (item.id) {
-            case ID_GHOST_READ:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_GHOST_READ, !item.checked);
-                break;
-            case ID_GHOST_TYPING:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_GHOST_TYPING, !item.checked);
-                break;
-            case ID_GHOST_ONLINE:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_GHOST_ONLINE, !item.checked);
-                break;
-            case ID_ANTI_DELETE:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_ANTI_DELETE, !item.checked);
-                break;
-            case ID_EXACT_NUMBERS:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_EXACT_NUMBERS, !item.checked);
-                break;
-            case ID_SHOW_SECONDS:
-                FeatherConfig.setBoolean(FeatherConfig.KEY_SHOW_SECONDS, !item.checked);
-                break;
-            case ID_CHANNEL:
-                if (getParentActivity() != null) {
-                    Browser.openUrl(getParentActivity(), FeatherConfig.CHANNEL_URL);
-                }
-                return;
-            case ID_SOURCE:
-                if (getParentActivity() != null) {
-                    Browser.openUrl(getParentActivity(), FeatherConfig.SOURCE_URL);
-                }
-                return;
-            default:
-                return;
-        }
-        if (listView != null) {
-            listView.adapter.update(true);
-        }
     }
 }
