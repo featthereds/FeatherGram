@@ -2802,6 +2802,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (!onlySelect) {
                 observersGroup.addGlobal(NotificationCenter.closeSearchByActiveAction);
                 observersGroup.addGlobal(NotificationCenter.proxySettingsChanged);
+                observersGroup.addGlobal(NotificationCenter.featherDrawerChanged);
                 observersGroup.add(NotificationCenter.filterSettingsUpdated);
                 observersGroup.add(NotificationCenter.dialogsUnreadCounterChanged);
             }
@@ -3446,6 +3447,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                 logoDrawable.setColorFilter(lastLogoDrawableColor = getThemedColor(Theme.key_telegram_color_dialogsLogo), PorterDuff.Mode.MULTIPLY);
                 // FeatherGram: только текстовый заголовок, без логотипа и статуса
                 actionBar.setTitle("FeatherGram"); // FeatherGram: fixed title
+                updateFeatherDrawerButton();
                 updateStatus(UserConfig.getInstance(currentAccount).getCurrentUser(), false);
             }
             if (folderId == 0) {
@@ -3810,6 +3812,17 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
                     return;
                 }
                 if (id == -1) {
+                    if (org.telegram.feather.FeatherConfig.drawerMode()
+                            && folderId == 0 && communityId == 0 && searchString == null && !onlySelect
+                            && !actionBar.isActionModeShowed()
+                            && getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
+                        final org.telegram.feather.FeatherDrawer fgDrawer =
+                                ((org.telegram.ui.LaunchActivity) getParentActivity()).getFeatherDrawer();
+                        if (fgDrawer != null) {
+                            fgDrawer.open();
+                            return;
+                        }
+                    }
                     if (rightSlidingDialogContainer != null && rightSlidingDialogContainer.hasFragment()) {
                         if (actionBar.isActionModeShowed()) {
                             if (searchViewPager != null && searchViewPager.getVisibility() == View.VISIBLE && searchViewPager.actionModeShowing()) {
@@ -7007,11 +7020,32 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
         listViews.moved();
     }
 
+    private void updateFeatherDrawerButton() {
+        if (actionBar == null || actionBar.isActionModeShowed()) {
+            return;
+        }
+        final boolean mainScreen = folderId == 0 && communityId == 0 && searchString == null && !onlySelect;
+        if (!mainScreen) {
+            return;
+        }
+        if (org.telegram.feather.FeatherConfig.drawerMode()) {
+            actionBar.setBackButtonDrawable(new org.telegram.ui.ActionBar.MenuDrawable());
+            actionBar.setBackButtonContentDescription("Открыть меню");
+        } else {
+            actionBar.setBackButtonDrawable(null);
+        }
+    }
+
     @Override
     public void onResume() {
         super.onResume();
         org.telegram.feather.FeatherTheme.ensureApplied();
         org.telegram.feather.FeatherUpdateChecker.checkIfNeeded(getParentActivity(), resourceProvider);
+        if (getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
+            ((org.telegram.ui.LaunchActivity) getParentActivity()).updateFeatherDrawerMode();
+        }
+        updateFeatherDrawerButton();
+        checkUi_mainTabsVisible();
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();
@@ -10850,6 +10884,12 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
             if (searchViewPager != null && searchViewPager.dialogsSearchAdapter != null) {
                 searchViewPager.dialogsSearchAdapter.notifyDataSetChanged();
             }
+        } else if (id == NotificationCenter.featherDrawerChanged) {
+            if (getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
+                ((org.telegram.ui.LaunchActivity) getParentActivity()).updateFeatherDrawerMode();
+            }
+            updateFeatherDrawerButton();
+            checkUi_mainTabsVisible();
         } else if (id == NotificationCenter.didUpdateConnectionState) {
             int state = AccountInstance.getInstance(account).getConnectionsManager().getConnectionState();
             if (currentConnectionState != state) {
@@ -13951,7 +13991,7 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     }
 
     private void checkUi_mainTabsVisible() {
-        final boolean mainTabsVisible = !searching && (blurredView == null || blurredView.getBackground() == null || blurredView.getAlpha() < 0.01f || blurredView.getVisibility() == View.GONE);
+        final boolean mainTabsVisible = !org.telegram.feather.FeatherConfig.drawerMode() && !searching && (blurredView == null || blurredView.getBackground() == null || blurredView.getAlpha() < 0.01f || blurredView.getVisibility() == View.GONE);
         if (mainTabsActivityController != null) {
             mainTabsActivityController.setTabsVisible(mainTabsVisible);
         }

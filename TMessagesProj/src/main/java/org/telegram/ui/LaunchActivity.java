@@ -318,6 +318,26 @@ public class LaunchActivity extends BasePermissionsActivity implements INavigati
     private FireworksOverlay fireworksOverlay;
     private BottomSheetTabsOverlay bottomSheetTabsOverlay;
     public DrawerLayoutContainer drawerLayoutContainer;
+
+    private org.telegram.feather.FeatherDrawer featherDrawer;
+
+    public org.telegram.feather.FeatherDrawer getFeatherDrawer() {
+        if (featherDrawer == null && drawerLayoutContainer != null) {
+            featherDrawer = new org.telegram.feather.FeatherDrawer(this);
+            drawerLayoutContainer.addView(featherDrawer,
+                    org.telegram.ui.Components.LayoutHelper.createFrame(
+                            org.telegram.ui.Components.LayoutHelper.MATCH_PARENT,
+                            org.telegram.ui.Components.LayoutHelper.MATCH_PARENT));
+        }
+        return featherDrawer;
+    }
+
+    public void updateFeatherDrawerMode() {
+        final org.telegram.feather.FeatherDrawer drawer = getFeatherDrawer();
+        if (drawer != null) {
+            drawer.setModeEnabled(org.telegram.feather.FeatherConfig.drawerMode());
+        }
+    }
     private PasscodeViewDialog passcodeDialog;
     private List<PasscodeView> overlayPasscodeViews = new ArrayList<>();
     private TermsOfServiceView termsOfServiceView;

@@ -20,6 +20,7 @@ public class FeatherAppearanceSettingsActivity extends BaseFragment {
 
     private static final int ID_PALETTE_BASE = 100;
     private static final int ID_ANIM_BASE = 200;
+    private static final int ID_DRAWER = 300;
 
     private static final String[] ANIM_NAMES = {
             "0.5x (Быстро)",
@@ -66,9 +67,23 @@ public class FeatherAppearanceSettingsActivity extends BaseFragment {
             items.add(UItem.asRadio(ID_ANIM_BASE + i, ANIM_NAMES[i]).setChecked(i == speed));
         }
         items.add(UItem.asShadow("Множитель длительности переходов, диалогов и анимаций интерфейса."));
+        items.add(UItem.asHeader("Интерфейс"));
+        items.add(UItem.asSwitch(ID_DRAWER, "Боковое меню").setChecked(FeatherConfig.drawerMode()));
+        items.add(UItem.asShadow("Классическая выдвижная боковая панель и кнопка меню ☰ в шапке."));
     }
 
     private void onItemClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_DRAWER) {
+            FeatherConfig.setDrawerMode(!item.checked);
+            org.telegram.messenger.NotificationCenter.getGlobalInstance().postNotificationName(org.telegram.messenger.NotificationCenter.featherDrawerChanged);
+            if (getParentActivity() instanceof org.telegram.ui.LaunchActivity) {
+                ((org.telegram.ui.LaunchActivity) getParentActivity()).updateFeatherDrawerMode();
+            }
+            if (listView != null) {
+                listView.adapter.update(true);
+            }
+            return;
+        }
         if (item.id >= ID_PALETTE_BASE && item.id < ID_PALETTE_BASE + FeatherTheme.PALETTE_NAMES.length) {
             FeatherConfig.setAccentPalette(item.id - ID_PALETTE_BASE);
             FeatherTheme.reapply();
