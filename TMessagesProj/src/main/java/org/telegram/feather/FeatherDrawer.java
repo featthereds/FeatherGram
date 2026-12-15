@@ -237,7 +237,7 @@ public class FeatherDrawer extends FrameLayout {
         }));
         content.addView(createRow(R.drawable.msg_groups, "Создать группу", null, v -> {
             close(false);
-            launchActivity.presentFragment(new GroupCreateFinalActivity());
+            launchActivity.presentFragment(new GroupCreateFinalActivity(new Bundle()));
         }));
         content.addView(createRow(R.drawable.msg_saved, "Избранное", null, v -> {
             close(false);

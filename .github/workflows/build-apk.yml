@@ -193,14 +193,23 @@ jobs:
           # Maven Central иногда отвечает 429 (Too Many Requests) — до трёх попыток
           for attempt in 1 2 3; do
             echo "=== gradle attempt ${attempt} ==="
-            if ./gradlew ":TMessagesProj_App:${TASK}" \
+            set +e
+            ./gradlew ":TMessagesProj_App:${TASK}" \
               --stacktrace --console=plain \
               -Dorg.gradle.jvmargs="-Xmx6g -XX:MaxMetaspaceSize=1g" \
-              -Dorg.gradle.workers.max=4; then
+              -Dorg.gradle.workers.max=4 2>&1 | tee /tmp/gradle-build.log
+            status=${PIPESTATUS[0]}
+            set -e
+            if [ "$status" = "0" ]; then
               exit 0
             fi
-            echo "gradle failed, retry in 60s"
-            sleep 60
+            if grep -qE "429|Could not resolve|Could not GET|Read timed out|Connection reset|Connection closed" /tmp/gradle-build.log; then
+              echo "network failure (attempt ${attempt}), retry in 60s"
+              sleep 60
+            else
+              echo "build failed (not a network error), aborting"
+              exit "$status"
+            fi
           done
           exit 1
 
