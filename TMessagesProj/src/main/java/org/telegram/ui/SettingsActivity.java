@@ -795,7 +795,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         }
 
         // FeatherGram: собственные настройки — отдельным блоком сверху
-        items.add(SettingCell.Factory.of(27, 0, 0, R.drawable.ic_feather_settings, "Настройки FeatherGram", "Ghost mode, anti-delete, точные числа"));
+        items.add(SettingCell.Factory.of(27, 0, 0, R.drawable.feather_logo, "Настройки FeatherGram", "Ghost mode, anti-delete, точные числа"));
         items.add(UItem.asShadow(null));
 
         items.add(SettingCell.Factory.of(1, 0, 0, R.drawable.settings_account, getString(R.string.SettingsAccount), getString(R.string.SettingsAccountInfo)));

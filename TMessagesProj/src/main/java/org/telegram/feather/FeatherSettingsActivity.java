@@ -69,7 +69,7 @@ public class FeatherSettingsActivity extends BaseFragment {
         root.setPadding(0, AndroidUtilities.dp(24), 0, AndroidUtilities.dp(10));
 
         final ImageView logo = new ImageView(context);
-        logo.setImageResource(R.drawable.ic_feather_settings);
+        logo.setImageResource(R.drawable.feather_logo);
         logo.setColorFilter(FeatherTheme.accentColor());
         root.addView(logo, LayoutHelper.createLinear(68, 68));
         headerLogo = logo;

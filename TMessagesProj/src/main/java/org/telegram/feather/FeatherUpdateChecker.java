@@ -127,7 +127,7 @@ public final class FeatherUpdateChecker {
         content.setPadding(AndroidUtilities.dp(22), AndroidUtilities.dp(18), AndroidUtilities.dp(22), AndroidUtilities.dp(8));
 
         final ImageView icon = new ImageView(activity);
-        icon.setImageResource(R.drawable.ic_feather_settings);
+        icon.setImageResource(R.drawable.feather_logo);
         icon.setColorFilter(FeatherTheme.accentColor());
         content.addView(icon, LayoutHelper.createLinear(52, 52, Gravity.CENTER_HORIZONTAL));
 
