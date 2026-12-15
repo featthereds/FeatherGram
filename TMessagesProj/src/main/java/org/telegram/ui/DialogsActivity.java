@@ -7010,6 +7010,8 @@ public class DialogsActivity extends BaseFragment implements NotificationCenter.
     @Override
     public void onResume() {
         super.onResume();
+        org.telegram.feather.FeatherTheme.ensureApplied();
+        org.telegram.feather.FeatherUpdateChecker.checkIfNeeded(getParentActivity(), resourceProvider);
         listViewTick();
         if (dialogStoriesCell != null) {
             dialogStoriesCell.onResume();

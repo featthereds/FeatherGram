@@ -4722,7 +4722,7 @@ public class AndroidUtilities {
     }
 
     public static float getAnimatorDurationScale() {
-        return 0.35f; // FeatherGram: ускоренные анимации
+        return org.telegram.feather.FeatherConfig.animationSpeed();
     }
 
     public static boolean shouldEnableAnimation() {

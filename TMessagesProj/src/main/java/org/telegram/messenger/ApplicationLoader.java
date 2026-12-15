@@ -300,13 +300,7 @@ public class ApplicationLoader extends Application {
 
         super.onCreate();
 
-        // FeatherGram: анимации остаются, но лёгкие — глобально ускоряем их длительность.
-        try {
-            android.animation.ValueAnimator.class
-                    .getMethod("setDurationScale", float.class)
-                    .invoke(null, 0.2f);
-        } catch (Throwable ignore) {
-        }
+        org.telegram.feather.FeatherAnim.apply(); // FeatherGram: скорость анимаций из настроек
 
         // The widget engine's isolated process has no files, network or accounts: none of the client starts there.
         if (org.telegram.utils.twidget.WidgetEngineService.isEngineProcess()) {

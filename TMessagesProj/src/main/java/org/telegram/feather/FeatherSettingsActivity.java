@@ -35,6 +35,7 @@ public class FeatherSettingsActivity extends BaseFragment {
     private View headerView;
     private View categoriesCard;
     private View linksCard;
+    private ImageView headerLogo;
 
     @Override
     public View createView(Context context) {
@@ -67,15 +68,11 @@ public class FeatherSettingsActivity extends BaseFragment {
         root.setGravity(Gravity.CENTER_HORIZONTAL);
         root.setPadding(0, AndroidUtilities.dp(24), 0, AndroidUtilities.dp(10));
 
-        final FrameLayout logoWrap = new FrameLayout(context);
-        final GradientDrawable circle = new GradientDrawable();
-        circle.setShape(GradientDrawable.OVAL);
-        circle.setColor(0xFF2F80ED);
-        logoWrap.setBackground(circle);
         final ImageView logo = new ImageView(context);
-        logo.setImageResource(R.drawable.feather_logo);
-        logoWrap.addView(logo, LayoutHelper.createFrame(46, 46, Gravity.CENTER));
-        root.addView(logoWrap, LayoutHelper.createLinear(88, 88));
+        logo.setImageResource(R.drawable.ic_feather_settings);
+        logo.setColorFilter(FeatherTheme.accentColor());
+        root.addView(logo, LayoutHelper.createLinear(68, 68));
+        headerLogo = logo;
 
         final TextView title = new TextView(context);
         title.setText("FeatherGram");
@@ -113,6 +110,8 @@ public class FeatherSettingsActivity extends BaseFragment {
     private LinearLayout createCategoriesCard(Context context) {
         final LinearLayout card = createCard(context);
         card.addView(createRow(context, R.drawable.msg_secret, "Приватность", null, () -> presentFragment(new FeatherPrivacySettingsActivity())));
+        card.addView(createDivider(context));
+        card.addView(createRow(context, R.drawable.msg_palette, "Внешний вид", null, () -> presentFragment(new FeatherAppearanceSettingsActivity())));
         card.addView(createDivider(context));
         card.addView(createRow(context, R.drawable.msg_settings, "Дополнительно", null, () -> presentFragment(new FeatherAdvancedSettingsActivity())));
         return card;
@@ -191,6 +190,20 @@ public class FeatherSettingsActivity extends BaseFragment {
         items.add(UItem.asHeader("Ссылки"));
         addCustom(items, linksCard);
         items.add(UItem.asShadow(null));
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (getContext() == null || listView == null) {
+            return;
+        }
+        headerView = createHeader(getContext());
+        categoriesCard = wrapCard(getContext(), createCategoriesCard(getContext()));
+        linksCard = wrapCard(getContext(), createLinksCard(getContext()));
+        if (listView.adapter != null) {
+            listView.adapter.update(true);
+        }
     }
 
     private void onItemClick(UItem item, View view, int position, float x, float y) {

@@ -25,6 +25,10 @@ public final class FeatherConfig {
     public static final String KEY_ANTI_DELETE = "anti_delete";
     public static final String KEY_EXACT_NUMBERS = "exact_numbers";
     public static final String KEY_SHOW_SECONDS = "show_seconds";
+    public static final String KEY_ACCENT = "accent_palette";
+    public static final String KEY_ANIM_SPEED = "anim_speed";
+    public static final String KEY_AVATAR_SHAPE = "avatar_shape";
+    public static final String KEY_DRAWER = "drawer_mode";
 
     private static final String PREFS_NAME = "feathergram";
 
@@ -73,6 +77,68 @@ public final class FeatherConfig {
 
     public static boolean showSeconds() {
         return getBoolean(KEY_SHOW_SECONDS, false);
+    }
+
+    public static int getInt(String key, int def) {
+        try {
+            return prefs().getInt(key, def);
+        } catch (Throwable t) {
+            return def;
+        }
+    }
+
+    public static void setInt(String key, int value) {
+        prefs().edit().putInt(key, value).apply();
+    }
+
+    public static int accentPalette() {
+        return getInt(KEY_ACCENT, 0);
+    }
+
+    public static void setAccentPalette(int value) {
+        setInt(KEY_ACCENT, value);
+    }
+
+    public static int animationSpeedCode() {
+        return getInt(KEY_ANIM_SPEED, 0);
+    }
+
+    public static void setAnimationSpeedCode(int value) {
+        setInt(KEY_ANIM_SPEED, value);
+    }
+
+    /** 0 = выкл; 0.5 / 1.0 / 1.5 / 2.0 — множитель длительности анимаций. */
+    public static float animationSpeed() {
+        switch (animationSpeedCode()) {
+            case 0:
+                return 0.5f;
+            case 1:
+                return 1.0f;
+            case 2:
+                return 1.5f;
+            case 3:
+                return 2.0f;
+            case 4:
+                return 0f;
+            default:
+                return 0.5f;
+        }
+    }
+
+    public static int avatarShape() {
+        return getInt(KEY_AVATAR_SHAPE, 0);
+    }
+
+    public static void setAvatarShape(int value) {
+        setInt(KEY_AVATAR_SHAPE, value);
+    }
+
+    public static boolean drawerMode() {
+        return getBoolean(KEY_DRAWER, false);
+    }
+
+    public static void setDrawerMode(boolean value) {
+        setBoolean(KEY_DRAWER, value);
     }
 
     /** Админ/разработчик FeatherGram: @feath3red. Проверяем username текущего аккаунта. */
